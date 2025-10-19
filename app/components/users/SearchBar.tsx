@@ -1,25 +1,23 @@
 "use client";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { PlusIcon, SearchIcon } from "lucide-react";
+import { SearchIcon } from "lucide-react";
 import React, { useState } from "react";
+import AddUserDialog from "./AddUserDialog";
+import { User } from "@/types/user";
 
 interface SearchBarProps {
   onSearch?: (searchTerm: string) => void;
-  onAddUser?: () => void;
+  onAddUser?: (userData: Omit<User, 'id' | 'joinedDate'>) => Promise<void>;
+  loading?: boolean;
 }
 
-const SearchBar: React.FC<SearchBarProps> = ({ onSearch, onAddUser }) => {
+const SearchBar: React.FC<SearchBarProps> = ({ onSearch, onAddUser, loading }) => {
   const [searchTerm, setSearchTerm] = useState("");
 
   const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
     setSearchTerm(value);
     onSearch?.(value);
-  };
-
-  const handleAddUser = () => {
-    onAddUser?.();
   };
 
   return (
@@ -35,14 +33,7 @@ const SearchBar: React.FC<SearchBarProps> = ({ onSearch, onAddUser }) => {
         />
       </div>
       <div className="flex items-center gap-2">
-        <Button
-          variant="default"
-          onClick={handleAddUser}
-          className="h-12 w-full sm:w-32 bg-slate-900 hover:bg-slate-800 transition-colors duration-200 shadow-sm"
-        >
-          <PlusIcon className="h-4 w-4 mr-2" />
-          Add User
-        </Button>
+        <AddUserDialog onAddUser={onAddUser || (() => Promise.resolve())} loading={loading} />
       </div>
     </div>
   );

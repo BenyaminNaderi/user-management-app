@@ -4,56 +4,28 @@ import { User } from "@/types/user";
 import { CircleUser } from "lucide-react";
 import UserCard from "../components/users/UserCard";
 import SearchBar from "../components/users/SearchBar";
-
-const sampleUsers: User[] = [
-  {
-    id: "1",
-    name: "Sarah Chen",
-    email: "sarah.chen@example.com",
-    role: "Product Manager",
-    status: "active",
-    joinedDate: "2024-01-15",
-  },
-  {
-    id: "2",
-    name: "John Doe",
-    email: "john.doe@example.com",
-    role: "Developer",
-    status: "active",
-    joinedDate: "2024-02-20",
-  },
-  {
-    id: "3",
-    name: "Emily Johnson",
-    email: "emily.johnson@example.com",
-    role: "Designer",
-    status: "pending",
-    joinedDate: "2024-03-10",
-  },
-];
+import { useUsers } from "@/hooks/useUsers";
+import { useToastContext } from "../components/ToastProvider";
 
 const UsersPage = () => {
   const [searchTerm, setSearchTerm] = useState("");
-  const [users] = useState<User[]>(sampleUsers);
+  const { users, loading, addUser, searchUsers } = useUsers();
+  const { success, error } = useToastContext();
 
-  // Filter users based on search term
-
-  const filteredUsers = users.filter(
-    (user) =>
-      user.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      user.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      user.role.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      user.joinedDate.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  // Get filtered users based on search term
+  const filteredUsers = searchTerm ? searchUsers(searchTerm) : users;
 
   const handleSearch = (term: string) => {
     setSearchTerm(term);
-    console.log("Searching for:", term);
   };
 
-  const handleAddUser = () => {
-    console.log("Add user clicked");
-    // اینجا می‌توانید منطق اضافه کردن کاربر را پیاده‌سازی کنید
+  const handleAddUser = async (userData: Omit<User, 'id' | 'joinedDate'>) => {
+    try {
+      await addUser(userData);
+      success("User Added Successfully!", `${userData.name} has been added to the system.`);
+    } catch {
+      error("Failed to Add User", "There was an error adding the user. Please try again.");
+    }
   };
 
   const handleEditUser = (user: User) => {
@@ -69,7 +41,7 @@ const UsersPage = () => {
   return (
     <div>
       <div className="bg-white p-2">
-        <SearchBar onSearch={handleSearch} onAddUser={handleAddUser} />
+        <SearchBar onSearch={handleSearch} onAddUser={handleAddUser} loading={loading} />
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {filteredUsers.length > 0 ? (
